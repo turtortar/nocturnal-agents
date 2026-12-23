@@ -1,0 +1,11 @@
+[package]
+name = "nocturnal-agents-ctl"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+nocturnal-core = { path = "../core" }
+serde_json = "1.0.157"
+
+[lints]
+workspace = true

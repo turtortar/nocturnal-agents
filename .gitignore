@@ -1,0 +1,38 @@
+# Rust build output
+/target/
+**/target/
+*.pdb
+*.rlib
+*.rmeta
+
+# Runtime state the app writes (must never be committed)
+*.log
+logs/
+journal/
+*.journal
+*.journal.json
+*.lock
+!Cargo.lock
+state/
+diagnostics/
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+
+# Secrets / local env
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+token*.json
+.claude/settings.local.json
+
+# OS / editor noise
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/

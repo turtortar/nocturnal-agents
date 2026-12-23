@@ -1,0 +1,28 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/ctl", "crates/app"]
+exclude = ["vendor"]
+
+# egui-wgpu 0.38.0 (MIT OR Apache-2.0) with one changed line: see "Nocturnal Agents" in its src/lib.rs.
+# After an update of eframe: copy the new version, repeat the change, or drop it once egui forgets the
+# adapters it does not use.
+[patch.crates-io]
+egui-wgpu = { path = "vendor/egui-wgpu" }
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+disallowed_types = "deny"
+
+# A wrong number must stop the app (the watchdog then restores), not go on.
+[profile.release]
+overflow-checks = true
+# A quarter smaller, and a little faster.
+lto = "thin"
+strip = true

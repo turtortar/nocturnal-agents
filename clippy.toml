@@ -1,0 +1,6 @@
+# The app opens no network connections.
+disallowed-types = [
+    { path = "std::net::TcpStream", reason = "Nocturnal Agents makes no network connections" },
+    { path = "std::net::TcpListener", reason = "Nocturnal Agents listens on no ports" },
+    { path = "std::net::UdpSocket", reason = "Nocturnal Agents makes no network connections" },
+]
