@@ -211,7 +211,9 @@ fn status(store: &Store, doctor: bool) -> Out {
     }
     h.push(format!("Temporary plans: {}", snap.nocturnal_plans.len()));
     h.push(format!("{}{}", if cfg!(windows) { "Lid close:      " } else { "Lid close (plan setting): " }, ac(&snap.lid_action)));
-    let on_now = !snap.nocturnal_plans.is_empty() && snap.active_plan.name == nocturnal_core::changes::PLAN_NAME;
+    // The temporary plan alone does not say it: the dark screen and the processor limits use one too.
+    let keeping = matches!(load_journal(store), JournalState::Dirty(j) if j.group_active(nocturnal_core::changes::GROUP_KEEP_AWAKE));
+    let on_now = keeping && !snap.nocturnal_plans.is_empty() && snap.active_plan.name == nocturnal_core::changes::PLAN_NAME;
     h.push(format!(
         "Keep-awake:     mode {} (saved setting), {} now",
         nocturnal_core::config::load(store).keep_awake.label(),

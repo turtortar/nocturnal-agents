@@ -136,7 +136,7 @@ impl Sampler {
         self.prev.as_ref().map_or(&[], |p| &p.1)
     }
 
-    /// One sample. The first call has no CPU or GPU rates yet (zero).
+    /// One sample. The first call has no CPU, GPU or disk rates yet (zero).
     pub fn sample(&mut self) -> Res<Sample> {
         let now = Instant::now();
         let procs_now = procs::snapshot_full()?;
@@ -181,7 +181,7 @@ impl Sampler {
                     s
                 }
             };
-            totals.disks.push(Disk { number, letters, bus, active_pct: (100.0 - idle_pct).clamp(0.0, 100.0), read_bps: of(&read), write_bps: of(&write), total, free });
+            totals.disks.push(Disk { number, letters, bus, active_pct: if self.prev.is_some() { (100.0 - idle_pct).clamp(0.0, 100.0) } else { 0.0 }, read_bps: of(&read), write_bps: of(&write), total, free });
         }
         totals.disks.sort_by_key(|d| d.number);
         let received = get(C_NET_RECEIVED);
@@ -664,6 +664,7 @@ mod tests {
         assert!(a.procs.iter().any(|p| p.pid == me));
         assert!(a.procs.iter().any(|p| p.pid == if cfg!(windows) { 4 } else { 1 }), "System is listed too (nothing hidden)");
         assert!(a.totals.mem_total > 0 && a.totals.mem_used > 0);
+        assert!(a.totals.disks.iter().all(|d| d.active_pct == 0.0), "one reading alone says nothing about the load: {:?}", a.totals.disks);
         std::thread::sleep(std::time::Duration::from_millis(1100));
         let t = s.sample().unwrap().totals;
         // In a container the system may lie on no disk at all.

@@ -111,8 +111,8 @@ Some limits of Linux itself:
 Download the `windows-x86_64.zip`, unpack it anywhere and start `nocturnal-agents.exe` (Windows 10 or 11, 64-bit).
 Windows warns about it because the program is not signed. Keep both programs in the same folder.
 
-Its tests run on a real Windows after every change. The window itself has so far only been tried under Wine, not on a real Windows PC:
-if something looks wrong there, please open an issue.
+Its tests run on a real Windows after every change. The window has been tried on one Windows 11 PC so far: if something looks wrong on
+yours, please open an issue.
 
 **From the source:** install [Rust](https://rustup.rs) with the Visual Studio Build Tools it asks for, then `cargo build --release`. The two programs are
 in `target\release`.
