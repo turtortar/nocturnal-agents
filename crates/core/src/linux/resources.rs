@@ -235,8 +235,7 @@ mod live {
     /// Where each disk is mounted ("/ /boot"), by its name.
     fn mount_points(disks: &[PathBuf], mounts: &str) -> HashMap<String, String> {
         let mounts: BTreeMap<_, _> = parse_mounts(mounts).into_iter().filter(|(dev, _)| dev.starts_with('/'))
-            // Its own name ("/dev/dm-0"), not that of a link to it ("/dev/mapper/root").
-            .map(|(dev, at)| (Path::new(&dev).canonicalize().ok().or_else(|| mounted_device(&at)).unwrap_or_else(|| dev.into()), at)).collect();
+            .map(|(dev, at)| (own_name(&dev, &at).unwrap_or_else(|| dev.into()), at)).collect();
         let get = |dev: &Path| mounts.get(&Path::new("/dev").join(dev.file_name()?)).cloned();
         let entries = |p: &Path| {
             let mut v: Vec<_> = std::fs::read_dir(p).into_iter().flatten().flatten().map(|e| e.path()).collect();
@@ -251,12 +250,12 @@ mod live {
         }).collect()
     }
 
-    /// The device a folder is mounted from, by its number: a PC started without an initial ramdisk calls the system's
-    /// "/dev/root", and there is no such file.
-    fn mounted_device(at: &str) -> Option<PathBuf> {
+    /// The kernel's own name of a mounted device ("/dev/dm-0", "/dev/sda1"), found by its number. The list of mounts can have
+    /// another: a link ("/dev/mapper/root"), or "/dev/root" on a PC started without an initial ramdisk.
+    fn own_name(dev: &str, at: &str) -> Option<PathBuf> {
         use std::os::unix::fs::MetadataExt;
-        let dev = std::fs::metadata(at).ok()?.dev();
-        let sys = Path::new("/sys/dev/block").join(format!("{}:{}", libc::major(dev), libc::minor(dev))).canonicalize().ok()?;
+        let number = std::fs::metadata(dev).map(|m| m.rdev()).or_else(|_| std::fs::metadata(at).map(|m| m.dev())).ok()?;
+        let sys = Path::new("/sys/dev/block").join(format!("{}:{}", libc::major(number), libc::minor(number))).canonicalize().ok()?;
         Some(Path::new("/dev").join(sys.file_name()?))
     }
 
