@@ -914,6 +914,9 @@ impl eframe::App for App {
         self.worker.seen.store(!unseen && focused, std::sync::atomic::Ordering::Relaxed);
         // Nobody sees the status while the window is hidden: look less often.
         let status_every = if unseen { HIDDEN_EVERY } else { self.settings.pace(STATUS_EVERY) };
+        if let Some(seen) = self.looking.take() {
+            (self.unsaved, self.status, self.lid_decided_by) = seen;
+        }
         if self.last_status.is_none_or(|t| t.elapsed() >= status_every) {
             self.last_status = Some(Instant::now());
             let startup = self.settings.start_with_windows;
@@ -924,10 +927,8 @@ impl eframe::App for App {
             // Only Home shows them, and only while it can be seen.
             let titles = !unseen && self.tab == Tab::Home;
             let (store, exes) = (self.store.clone(), self.exes.clone());
-            self.looking.start(ctx, move || look(&store, &exes, titles));
-        }
-        if let Some(seen) = self.looking.take() {
-            (self.unsaved, self.status, self.lid_decided_by) = seen;
+            let shown = (self.unsaved.clone(), self.status.clone(), self.lid_decided_by.clone());
+            self.looking.start_quiet(ctx, shown, move || look(&store, &exes, titles));
         }
         self.dark.take_if(|(_, input)| input.take().is_some() || !input.busy());
         ctx.request_repaint_after(status_every); // keeps logic() ticking while idle or hidden

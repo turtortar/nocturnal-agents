@@ -7,26 +7,26 @@ use crate::sys::System;
 use crate::util::{Guid, Res};
 use serde::Serialize;
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct PlanRef {
     pub guid: Guid,
     pub name: String,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct AcDc {
     pub ac: Option<u32>,
     pub dc: Option<u32>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct GpuPref {
     pub exe: String,
     pub value: String,
     pub ours: bool,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Snapshot {
     pub app_running: bool,
     /// "clean" | "dirty" | "corrupt"
@@ -86,7 +86,7 @@ pub fn gather(sys: &dyn System, store: &Store, exes: &KnownExes) -> Res<Snapshot
     })
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Problem {
     pub id: &'static str,
     pub explanation: String,
