@@ -75,13 +75,17 @@ The same with `--undo` at the end takes it back.
 
 | Desktop | Awake with the lid closed | Screen off | How well tested |
 | --- | --- | --- | --- |
-| KDE Plasma 6 | yes, the app changes the lid setting for that time | the desktop's own switch | used daily |
-| KDE Plasma 5.27 | yes, in the same way | the desktop's own switch | not yet on a real PC |
-| GNOME, Ubuntu, Budgie | yes, through systemd | the desktop's own switch | not yet on a real PC |
-| Cinnamon, MATE, XFCE | yes, the app changes the lid setting for that time | X11's switch | not yet on a real PC |
-| Sway, Hyprland, i3 and others | yes, through systemd | X11's switch, or a black window with low brightness | not yet on a real PC |
+| KDE Plasma 6 | yes, the app changes the lid setting for that time | the desktop's own switch | used daily, in an earlier version |
+| KDE Plasma 5 | yes, in the same way | the desktop's own switch | its settings ¹ |
+| Cinnamon, MATE, XFCE | yes, in the same way | X11's switch | their settings ¹ |
+| GNOME, Ubuntu, Budgie | yes, through systemd | the desktop's own switch | not yet |
+| Sway, Hyprland, i3 and others | yes, through systemd | X11's switch, or a black window with low brightness | not yet |
 
-Without systemd it works with elogind. If something does not work on your desktop, please open an issue with the output of
+¹ Changed and put back with the real programs of Ubuntu 22.04, but not yet used on a real laptop with this desktop.
+
+The app itself runs on X11 and on Wayland, with Vulkan or with OpenGL.
+
+Without systemd it should work with elogind (not tried). If something does not work on your desktop, please open an issue with the output of
 `nocturnal-agents-ctl self-test` and `nocturnal-agents-ctl status`. `nocturnal-agents-ctl help linux` says how each part works.
 
 Some limits of Linux itself:
@@ -92,8 +96,10 @@ Some limits of Linux itself:
 
 ## Windows
 
-The same code runs on Windows 11: `cargo build --release` with Rust's MSVC toolchain, or the `.zip` from [Releases](../../releases). There
-is no installer. This version was changed a lot for Linux, and since then nobody has tried it on a real Windows PC.
+Download the `.zip` from [Releases](../../releases), unpack it anywhere and start `nocturnal-agents.exe` (Windows 10 or 11, 64-bit).
+Windows warns about it because the program is not signed. Keep both programs in the same folder.
+
+The code was changed a lot for Linux. Since then the Windows version has only been tried under Wine, not on a real Windows PC.
 
 ## The command line tool
 

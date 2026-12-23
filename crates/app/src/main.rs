@@ -344,6 +344,8 @@ fn native_options() -> eframe::NativeOptions {
             .with_icon(egui::IconData { rgba: include_bytes!("../assets/icon-64.rgba").to_vec(), width: 64, height: 64 });
     #[cfg(target_os = "linux")]
     let viewport = viewport.with_app_id("nocturnal-agents");
+    #[cfg(windows)]
+    let viewport = viewport.with_drag_and_drop(false); // nothing can be dropped here
     eframe::NativeOptions {
         viewport,
         #[cfg(target_os = "linux")]

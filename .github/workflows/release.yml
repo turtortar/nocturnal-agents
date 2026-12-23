@@ -27,13 +27,8 @@ jobs:
       - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal && rustup default stable
       - run: cargo build --release --locked
-      - shell: bash
-        run: |
-          name=nocturnal-agents-$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)-windows-x86_64
-          mkdir -p dist/$name
-          PYTHONUTF8=1 python packaging/licences.py x86_64-pc-windows-msvc > dist/$name/THIRD-PARTY-LICENCES.txt
-          cp target/release/nocturnal-agents.exe target/release/nocturnal-agents-ctl.exe LICENSE README.md THIRD-PARTY.md docs/CLI-windows.md dist/$name/
-          cd dist && 7z a $name.zip $name && rm -r $name
+      - run: packaging/package-windows.sh
+        shell: bash
       - uses: actions/upload-artifact@v7
         with:
           name: windows

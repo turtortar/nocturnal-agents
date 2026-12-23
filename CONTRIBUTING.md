@@ -1,8 +1,8 @@
 # Helping with Nocturnal Agents
 
 **Something does not work?** Open an issue with your distribution, desktop, X11 or Wayland, and the output of
-`nocturnal-agents-ctl self-test` and `nocturnal-agents-ctl status`. Reports from desktops marked "not yet on a real PC" in the
-[README](README.md) help most, also when everything works.
+`nocturnal-agents-ctl self-test` and `nocturnal-agents-ctl status`. Reports from desktops that are not well tested yet (see the
+[README](README.md)) help most, also when everything works.
 
 ## Building and testing
 
@@ -39,6 +39,17 @@ The first lines of that script say how to click in it and take pictures.
 4. **No secrets.** Key files are never read. Prompts and command output never go into logs or the command line tool's output.
 5. **No crash on purpose.** `unwrap`, `expect` and `panic` are errors outside of tests.
 6. **Cheap when idle.** The app runs all night: no loop without a pause, no program started where a file or a D-Bus call will do.
+
+**Windows from Linux:** unpack [llvm-mingw](https://github.com/mstorsjo/llvm-mingw/releases) (the `ucrt` one), then
+
+```sh
+rustup target add x86_64-pc-windows-gnullvm
+export PATH=<llvm-mingw>/bin:$PATH CARGO_TARGET_X86_64_PC_WINDOWS_GNULLVM_LINKER=x86_64-w64-mingw32-clang
+cargo build --release --target x86_64-pc-windows-gnullvm
+packaging/package-windows.sh target/x86_64-pc-windows-gnullvm/release
+```
+
+The command line tool and most tests run under Wine. The window does not: Wine cannot compile all of its Direct3D shaders.
 
 After changing the help text: `UPDATE_DOCS=1 cargo test -p nocturnal-agents-ctl`.
 
