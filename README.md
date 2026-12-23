@@ -7,8 +7,8 @@ When they are done, your own sleep settings count again.</p>
 
 ## What it does
 
-- **Keep awake.** *Auto* keeps the PC awake only while an agent, a Colab job, an SSH or a Remote Desktop session works, plus a
-  few minutes. *Always On* and *Off* do what they say. Close the lid and walk away.
+- **Keep awake.** *Auto* keeps the PC awake only while an agent, a Colab job, an SSH or a Remote Desktop session works, and for
+  two minutes after that. *Always On* and *Off* do what they say. Close the lid and walk away.
 - **Agents.** One list of all agents on this PC: what each one is doing now, for how long, its last messages and steps. You can
   pause or end one.
 - **Servers.** Your Google Colab sessions with their code and output, SSH and Remote Desktop connections, and the devices of

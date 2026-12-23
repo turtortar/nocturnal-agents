@@ -51,8 +51,8 @@ echo 2.0 > "$work/debian-binary"
 pack -C "$work/control" -cJf "$work/control.tar.xz" .
 pack -C "$r" -cJf "$work/data.tar.xz" .
 wait $targz
-deb=$PWD/dist/nocturnal-agents_${version}_amd64.deb; rm -f "$deb"
-(cd "$work" && ar rcD "$deb" debian-binary control.tar.xz data.tar.xz)
+deb=nocturnal-agents_${version}_amd64.deb
+(cd "$work" && ar rcD "$deb" debian-binary control.tar.xz data.tar.xz) && mv -f "$work/$deb" "dist/$deb"
 
-(cd dist && sha256sum "$name.tar.gz" "${deb##*/}" | tee SHA256SUMS)
+(cd dist && sha256sum "$name.tar.gz" "$deb" | tee SHA256SUMS)
 echo "needs glibc $glibc or newer"
