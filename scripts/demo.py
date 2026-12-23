@@ -1,11 +1,43 @@
 #!/usr/bin/env python3
-"""Invented agents, sessions and servers, for pictures of the app that show nobody's work.
+"""Invented agents, sessions, servers and hardware, for pictures of the app that show nobody's work and nobody's PC.
 
 scripts/try-in-sandbox.sh --demo runs this inside its sandbox, where no real process or file can be seen. It writes the
 files the agents would write into the empty $HOME, starts programs with the agents' names that do nothing, and waits.
+"demo.py hardware <folder> <partition>" writes the files of an invented PC, which the script lays over the real ones.
 Needs the Python modules dbus and gi.
 """
-import json, os, pathlib, shutil, sqlite3, subprocess, time
+import json, os, pathlib, shutil, sqlite3, subprocess, sys, time
+
+# ---------------------------------------------------------------- The PC: 32 GB of memory, one AMD GPU, one NVMe disk, a battery
+
+
+def diskstats(file, second):
+    """The counters of the disk after so many seconds. Written into the same file: it is mounted over the real one."""
+    read, write, busy = 5_000_000 + 9000 * second, 9_000_000 + 21_000 * second, 400_000 + 70 * second
+    with open(file, "r+" if file.exists() else "w") as f:
+        f.write(f" 259 0 nvme0n1 90000 0 {read:010} 0 80000 0 {write:010} 0 0 {busy:010} 0\n")
+
+
+def hardware(folder, partition):
+    files = {
+        "meminfo": "MemTotal: 32768000 kB\nMemFree: 9000000 kB\nMemAvailable: 22300000 kB\n",
+        "block/nvme0n1/size": "2000409264", f"block/nvme0n1/{partition}/partition": "2",
+        "pci/0000:03:00.0/class": "0x030000", "pci/0000:03:00.0/vendor": "0x1002", "pci/0000:03:00.0/device": "0x7480",
+        "pci/0000:03:00.0/gpu_busy_percent": "7", "pci/0000:03:00.0/power/runtime_status": "active",
+        "pci/0000:03:00.0/mem_info_vram_total": str(8 << 30), "pci/0000:03:00.0/mem_info_vram_used": str(1200 << 20),
+        "power/AC/type": "Mains", "power/AC/online": "1",
+        "power/BAT0/type": "Battery", "power/BAT0/capacity": "76", "power/BAT0/status": "Not charging",
+        "thermal/thermal_zone0/type": "x86_pkg_temp", "thermal/thermal_zone0/temp": "58000",
+    }
+    for name, text in files.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(text + "\n")
+    diskstats(folder / "diskstats", 0)
+
+
+if sys.argv[1:2] == ["hardware"]:
+    hardware(pathlib.Path(sys.argv[2]), sys.argv[3])
+    sys.exit()
 
 HOME = pathlib.Path(os.environ["HOME"])
 assert str(HOME) == "/home/demo", "only inside the sandbox: this writes into $HOME"
@@ -183,5 +215,12 @@ def write():
     return True
 
 
+def work():
+    """The disk of the invented PC has something to do."""
+    diskstats(pathlib.Path(__file__).with_name("pc") / "diskstats", int(time.time() - NOW))
+    return True
+
+
 GLib.timeout_add_seconds(5, write)
+GLib.timeout_add(500, work)
 GLib.MainLoop().run()

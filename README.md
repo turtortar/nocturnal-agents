@@ -27,7 +27,7 @@ When they are done, your own sleep settings count again.</p>
 | ![Agents](docs/pictures/agents.png) | ![Servers](docs/pictures/servers.png) |
 | ![Resources](docs/pictures/resources.png) | ![Settings](docs/pictures/settings.png) |
 
-The pictures show invented agents and servers.
+The pictures show invented agents, servers and hardware.
 
 **Agents it knows well** (what they do now, messages, working or resting): Claude Code, Codex, OpenCode and Antigravity.
 **Agents it sees running:** Gemini CLI, Copilot CLI, Cursor Agent, Aider, Qwen Code, Amp, Goose and others.
@@ -99,7 +99,8 @@ Some limits of Linux itself:
 Download the `.zip` from [Releases](../../releases), unpack it anywhere and start `nocturnal-agents.exe` (Windows 10 or 11, 64-bit).
 Windows warns about it because the program is not signed. Keep both programs in the same folder.
 
-The code was changed a lot for Linux. Since then the Windows version has only been tried under Wine, not on a real Windows PC.
+Its tests run on a real Windows after every change. The window itself has so far only been tried under Wine, not on a real Windows PC:
+if something looks wrong there, please open an issue.
 
 ## The command line tool
 
@@ -126,5 +127,7 @@ All commands: [Linux](docs/CLI.md), [Windows](docs/CLI-windows.md).
 
 [MIT](LICENSE). Work of others in this app: [THIRD-PARTY.md](THIRD-PARTY.md). Names and marks of the agents belong to their owners;
 this app is not made or supported by any of them.
+
+This app was made using [Claude](https://claude.com), an AI model by Anthropic.
 
 Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md).

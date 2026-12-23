@@ -236,7 +236,7 @@ mod live {
     fn mount_points(disks: &[PathBuf], mounts: &str) -> HashMap<String, String> {
         let mounts: BTreeMap<_, _> = parse_mounts(mounts).into_iter().filter(|(dev, _)| dev.starts_with('/'))
             // Its own name ("/dev/dm-0"), not that of a link to it ("/dev/mapper/root").
-            .map(|(dev, at)| (Path::new(&dev).canonicalize().unwrap_or_else(|_| dev.into()), at)).collect();
+            .map(|(dev, at)| (Path::new(&dev).canonicalize().ok().or_else(|| mounted_device(&at)).unwrap_or_else(|| dev.into()), at)).collect();
         let get = |dev: &Path| mounts.get(&Path::new("/dev").join(dev.file_name()?)).cloned();
         let entries = |p: &Path| {
             let mut v: Vec<_> = std::fs::read_dir(p).into_iter().flatten().flatten().map(|e| e.path()).collect();
@@ -249,6 +249,15 @@ mod live {
             if found.is_empty() { found.extend(get(p)); }
             (p.file_name().unwrap_or_default().to_string_lossy().into_owned(), found.join(" "))
         }).collect()
+    }
+
+    /// The device a folder is mounted from, by its number: a PC started without an initial ramdisk calls the system's
+    /// "/dev/root", and there is no such file.
+    fn mounted_device(at: &str) -> Option<PathBuf> {
+        use std::os::unix::fs::MetadataExt;
+        let dev = std::fs::metadata(at).ok()?.dev();
+        let sys = Path::new("/sys/dev/block").join(format!("{}:{}", libc::major(dev), libc::minor(dev))).canonicalize().ok()?;
+        Some(Path::new("/dev").join(sys.file_name()?))
     }
 
     pub(crate) fn disk_bus(number: u32) -> String {

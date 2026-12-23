@@ -431,6 +431,7 @@ fn watchdog_tidies_a_finished_but_unarchived_journal() {
 #[test]
 #[cfg(windows)] // Linux lets everybody watch every process
 fn watching_a_process_we_may_not_open_is_an_error_not_an_exit() {
+    if crate::sensors::is_elevated() { return; } // an administrator may watch it
     // PID 4 (System) exists but cannot be opened for SYNCHRONIZE by a normal user.
     assert!(crate::watchdog::wait_for_exit(4, 0).is_err());
 }

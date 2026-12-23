@@ -1,0 +1,3 @@
+# The Windows programs carry Microsoft's C runtime inside. Without this they do not start on a PC that lacks VCRUNTIME140.dll.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
