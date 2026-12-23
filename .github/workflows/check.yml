@@ -1,9 +1,16 @@
-# Tests and lints for every change.
+# Tests and lints for every change of the programs. A change of these texts alone needs none. (docs/CLI*.md is not among them:
+# a test compares it with the programs.)
 name: check
 on:
   push:
     branches: [main]
+    paths-ignore: [README.md, CONTRIBUTING.md, THIRD-PARTY.md, LICENSE, 'docs/pictures/**', 'packaging/*.md']
   pull_request:
+    paths-ignore: [README.md, CONTRIBUTING.md, THIRD-PARTY.md, LICENSE, 'docs/pictures/**', 'packaging/*.md']
+env:
+  # Smaller and quicker to keep: nobody debugs these builds.
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: 0
 permissions:
   contents: read
 jobs:
@@ -12,6 +19,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
+      # The libraries stay built from one run to the next; the app itself is built anew.
+      - id: rust
+        run: echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+        shell: bash
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: check-linux-${{ steps.rust.outputs.version }}-${{ hashFiles('Cargo.lock') }}
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
   windows:
@@ -19,5 +37,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
+      # The libraries stay built from one run to the next; the app itself is built anew.
+      - id: rust
+        run: echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+        shell: bash
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: check-windows-${{ steps.rust.outputs.version }}-${{ hashFiles('Cargo.lock') }}
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked

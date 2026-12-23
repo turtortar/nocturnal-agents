@@ -19,6 +19,17 @@ jobs:
       - run: apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev binutils xz-utils python3 ca-certificates curl git
       - uses: actions/checkout@v7
       - run: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal && echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      # The libraries stay built from one run to the next; the app itself is built anew.
+      - id: rust
+        run: echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+        shell: bash
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: release-linux-${{ steps.rust.outputs.version }}-${{ hashFiles('Cargo.lock') }}
       - run: cargo build --release --locked
       - run: git config --global --add safe.directory "$PWD" && packaging/package.sh
       - uses: actions/upload-artifact@v7
@@ -30,6 +41,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal && rustup default stable
+      # The libraries stay built from one run to the next; the app itself is built anew.
+      - id: rust
+        run: echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+        shell: bash
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: release-windows-${{ steps.rust.outputs.version }}-${{ hashFiles('Cargo.lock') }}
       - run: cargo build --release --locked
       - run: packaging/package-windows.sh
         shell: bash
