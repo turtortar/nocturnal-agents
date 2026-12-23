@@ -4,8 +4,8 @@
 When they are done, your own sleep settings count again.</p>
 <p align="center">
 <b><a href="#download">Download</a></b> ·
-<a href="#install-on-linux">Install on Linux</a> ·
-<a href="#install-on-windows">Install on Windows</a> ·
+<b><a href="#-linux">🐧 Linux</a></b> ·
+<b><a href="#-windows">🪟 Windows</a></b> ·
 <a href="#first-steps">First steps</a> ·
 <a href="#if-something-goes-wrong">Help</a> ·
 <a href="#the-command-line-tool">Command line</a>
@@ -46,15 +46,19 @@ The pictures show invented agents, servers and hardware.
 
 Take the file for your system from the [Releases](../../releases) page. Linux and Windows have a release each.
 
-| Your system | File | Then |
+| Your system | File | How to install it |
 | --- | --- | --- |
-| Debian, Ubuntu, Mint | `nocturnal-agents_…_amd64.deb` | [Install on Linux](#install-on-linux) |
-| Every other Linux | `nocturnal-agents-…-linux-x86_64.tar.gz` | [Install on Linux](#install-on-linux) |
-| Windows 10 and 11 | `nocturnal-agents-…-windows-x86_64.zip` | [Install on Windows](#install-on-windows) |
+| 🐧 Debian, Ubuntu, Mint | `nocturnal-agents_…_amd64.deb` | [Linux](#-linux) |
+| 🐧 Every other Linux | `nocturnal-agents-…-linux-x86_64.tar.gz` | [Linux](#-linux) |
+| 🪟 Windows 10 and 11 | `nocturnal-agents-…-windows-x86_64.zip` | [Windows](#-windows) |
 
 All need a 64-bit Intel or AMD processor (x86_64). `SHA256SUMS` beside the files is for checking a download.
 
-## Install on Linux
+---
+
+## 🐧 Linux
+
+### Install on Linux
 
 You need glibc 2.35 or newer: Ubuntu 22.04, Debian 12, Fedora 36, Arch, openSUSE Tumbleweed or later.
 
@@ -100,7 +104,7 @@ packaging/package.sh      # makes the .tar.gz and the .deb in dist/
 ```
 </details>
 
-### Which desktops
+### Which Linux desktops
 
 | Desktop | Awake with the lid closed | Screen off | How well tested |
 | --- | --- | --- | --- |
@@ -115,7 +119,31 @@ packaging/package.sh      # makes the .tar.gz and the .deb in dist/
 The app runs on X11 and on Wayland, with Vulkan or with OpenGL. Without systemd it should work with elogind (not tried).
 `nocturnal-agents-ctl help linux` says how each part works.
 
-## Install on Windows
+### Update or remove it on Linux
+
+**Update:** choose *Exit* in the tray menu, then install the new version like the first time. Your settings stay.
+
+**Remove:** turn off *Start when I sign in to Linux* in the settings if it is on, choose *Exit*, then
+
+```sh
+sudo apt remove nocturnal-agents    # if you installed the .deb
+./install.sh --remove               # if you used the .tar.gz, in the unpacked folder
+```
+
+Your settings and logs stay in `~/.config/nocturnal-agents` and `~/.local/share/nocturnal-agents` until you delete them.
+
+### Problems on Linux
+
+**The window does not open or stays black.** `NOCTURNAL_AGENTS_GRAPHICS=opengl nocturnal-agents` draws without Vulkan. (The app tries
+that by itself if Vulkan fails.)
+
+**There is no tray icon on GNOME.** GNOME needs the extension *AppIndicator* for that. Without it, closing the window ends the app.
+
+---
+
+## 🪟 Windows
+
+### Install on Windows
 
 1. Unpack the `.zip` into a folder where the app can stay, not a temporary one. Keep both programs together.
 2. Start `nocturnal-agents.exe`.
@@ -133,7 +161,23 @@ Install [Rust](https://rustup.rs) with the Visual Studio Build Tools it asks for
 in `target\release`.
 </details>
 
+### Update or remove it on Windows
+
+**Update:** choose *Exit* in the menu of the icon next to the clock, then replace the files in the folder with the new ones. Your
+settings stay.
+
+**Remove:** turn off *Start when I sign in to Windows* in the settings if it is on, choose *Exit*, then delete the folder. Your settings
+and logs stay in `%LOCALAPPDATA%\Nocturnal Agents` until you delete that too.
+
+### The command line on Windows
+
+Open a terminal in the app's folder and write `.\nocturnal-agents-ctl.exe` where this page says `nocturnal-agents-ctl`.
+
+---
+
 ## First steps
+
+The same on Linux and Windows:
 
 1. On *Home*, choose **Auto**. After the installation it is *Off*, and the laptop still sleeps when you close the lid.
 2. On a laptop a note about cooling appears. *OK* keeps the processor limits for the closed lid.
@@ -146,18 +190,7 @@ Closing the window does not end the app: it stays in the system tray, on Windows
 > [!WARNING]
 > A laptop that works with the lid closed gets warm. Do not put it into a bag while the app keeps it awake.
 
-### Update or remove it
-
-The app never looks for updates, because it has no network code. For a new version, choose *Exit* first, then install it like the first
-time; on Windows, replace the files in the folder. Your settings stay.
-
-To remove it, turn off *Start when I sign in* in the settings if it is on, choose *Exit*, then:
-
-| | Remove the app | Your settings and logs, if you want them gone too |
-| --- | --- | --- |
-| From the `.deb` | `sudo apt remove nocturnal-agents` | `~/.config/nocturnal-agents` and `~/.local/share/nocturnal-agents` |
-| From the `.tar.gz` | `./install.sh --remove` in the unpacked folder | the same two folders |
-| Windows | delete its folder | `%LOCALAPPDATA%\Nocturnal Agents` |
+The app never looks for updates, because it has no network code: look at the [Releases](../../releases) page now and then.
 
 ## If something goes wrong
 
@@ -167,10 +200,7 @@ not one that waits for you; *Count waiting agents* in the settings changes that.
 **My power or lid settings are not as before.** `nocturnal-agents-ctl restore` puts everything back. `restore --force` does it even if
 the app's notes are unreadable.
 
-**Linux: the window does not open or stays black.** `NOCTURNAL_AGENTS_GRAPHICS=opengl nocturnal-agents` draws without Vulkan. (The app
-tries that by itself if Vulkan fails.)
-
-**GNOME: there is no tray icon.** GNOME needs the extension *AppIndicator* for that. Without it, closing the window ends the app.
+**Only on Linux:** the window stays black, or GNOME shows no tray icon? See [Problems on Linux](#problems-on-linux).
 
 **Something else?** Please [open an issue](../../issues) with your system and the output of `nocturnal-agents-ctl self-test` and
 `nocturnal-agents-ctl status`. `nocturnal-agents-ctl diagnostics bundle` collects more in one folder. Look through it before you share
@@ -187,8 +217,8 @@ nocturnal-agents-ctl restore       # undo everything the app changed
 nocturnal-agents-ctl agents list
 ```
 
-On Windows, open a terminal in the app's folder and write `.\nocturnal-agents-ctl.exe` instead of `nocturnal-agents-ctl`. Where only
-systemd keeps a Linux PC awake, the tool alone cannot do it: the app has to run.
+On Windows it is [written a little differently](#the-command-line-on-windows). Where only systemd keeps a Linux PC awake, the tool alone
+cannot do it: the app has to run.
 
 All commands: [Linux](docs/CLI.md), [Windows](docs/CLI-windows.md).
 
