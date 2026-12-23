@@ -57,6 +57,6 @@ jobs:
       - run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           cd dist && rm -f SHA256SUMS && sha256sum * > SHA256SUMS
-          gh release create "v$version-${{ matrix.system }}" --target "$GITHUB_SHA" --draft --title "Nocturnal Agents $version for ${{ matrix.name }}" --notes-file "../packaging/release-${{ matrix.system }}.md" ./*
+          gh release create "v$version-${{ matrix.system }}" --target "$GITHUB_SHA" --draft --prerelease --title "Nocturnal Agents $version for ${{ matrix.name }} (experimental)" --notes-file "../packaging/release-${{ matrix.system }}.md" ./*
         env:
           GH_TOKEN: ${{ github.token }}

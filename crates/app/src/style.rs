@@ -64,12 +64,12 @@ pub fn bubble() -> Color32 {
 }
 
 /// The signs: on Windows from its own icon font (the code points are the same in Segoe Fluent and MDL2), elsewhere from
-/// the fonts shipped with the app.
+/// the fonts shipped with the app. The signs of the pages have the same code points there (`scripts/make-tab-icons.py`).
 pub mod icon {
-    pub const HOME: &str = if cfg!(windows) { "\u{E708}" } else { "☾" }; // the moon ("quiet hours")
-    pub const AGENTS: &str = if cfg!(windows) { "\u{E716}" } else { "♟" };
-    pub const RESOURCES: &str = if cfg!(windows) { "\u{E9D9}" } else { "🗠" };
-    pub const SETTINGS: &str = if cfg!(windows) { "\u{E713}" } else { "⚙" };
+    pub const HOME: &str = "\u{E708}"; // the moon ("quiet hours")
+    pub const AGENTS: &str = "\u{E716}";
+    pub const RESOURCES: &str = "\u{E9D9}";
+    pub const SETTINGS: &str = "\u{E713}";
     pub const WARNING: &str = if cfg!(windows) { "\u{E7BA}" } else { "⚠" };
     pub const SHIELD: &str = if cfg!(windows) { "\u{EA18}" } else { "🛡" };
     pub const HEAT: &str = if cfg!(windows) { "\u{E9CA}" } else { "🌡" };
@@ -81,7 +81,7 @@ pub mod icon {
     pub const MOVE: &str = if cfg!(windows) { "\u{E768}" } else { "▶" }; // "play"
     pub const PAUSE: &str = if cfg!(windows) { "\u{E769}" } else { "⏸" };
     pub const COLOURS: &str = if cfg!(windows) { "\u{E790}" } else { "🖌" };
-    pub const SERVERS: &str = if cfg!(windows) { "\u{E968}" } else { "🖧" };
+    pub const SERVERS: &str = "\u{E968}";
     pub const DEVICE: &str = if cfg!(windows) { "\u{E7F8}" } else { "💻" };
     pub const CODE: &str = if cfg!(windows) { "\u{E943}" } else { "⌘" };
     pub const INFO: &str = if cfg!(windows) { "\u{E946}" } else { "ⓘ" };
@@ -141,11 +141,12 @@ pub fn apply(ctx: &egui::Context) {
 #[cfg(target_os = "linux")]
 fn fonts() -> egui::FontDefinitions {
     let mut fonts = egui::FontDefinitions::default();
-    let shipped: [(&str, &'static [u8]); 4] = [
+    let shipped: [(&str, &'static [u8]); 5] = [
         ("text", include_bytes!("../assets/fonts/NotoSans-Regular.ttf")),
         ("bold", include_bytes!("../assets/fonts/NotoSans-Bold.ttf")),
         ("signs", include_bytes!("../assets/fonts/NotoSansSymbols.ttf")),
         ("more signs", include_bytes!("../assets/fonts/NotoSansSymbols2.ttf")),
+        ("pages", include_bytes!("../assets/fonts/TabIcons.ttf")),
     ];
     for (name, bytes) in shipped {
         fonts.font_data.insert(name.into(), Arc::new(FontData::from_static(bytes)));
@@ -156,7 +157,7 @@ fn fonts() -> egui::FontDefinitions {
     for name in ["display", "strong"] {
         fonts.families.insert(family(name), family_of(&["bold", "text", "signs", "more signs"]));
     }
-    fonts.families.insert(family("icons"), family_of(&["more signs", "signs", "text"]));
+    fonts.families.insert(family("icons"), family_of(&["more signs", "signs", "pages", "text"]));
     fonts
 }
 

@@ -1,3 +1,5 @@
+**Experimental:** this is an early version, and not everything has been checked yet. If something looks wrong, please open an issue.
+
 Keeps your laptop awake, also with the lid closed, for as long as your AI coding agents work.
 
 - **Debian, Ubuntu, Mint:** `sudo apt install ./nocturnal-agents_*_amd64.deb`
