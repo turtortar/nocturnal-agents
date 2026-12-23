@@ -29,6 +29,8 @@ mod glide;
 mod graphics;
 mod later;
 mod mascot;
+#[cfg(target_os = "linux")]
+mod nudge;
 mod resources_ui;
 mod servers_ui;
 mod sky;
@@ -156,6 +158,8 @@ fn main() {
             asking_throttle: None,
             last_frame: None,
             glide: glide::Glide::default(),
+            #[cfg(target_os = "linux")]
+            nudge: (!on_wayland()).then(|| nudge::Nudge::new(&cc.egui_ctx)),
             in_tray: false,
             tray_rx,
             tray_available,
@@ -387,6 +391,8 @@ struct App {
     asking_throttle: Option<bool>,
     last_frame: Option<Instant>,
     glide: glide::Glide,
+    #[cfg(target_os = "linux")]
+    nudge: Option<nudge::Nudge>,
     /// Closed to the clock. The window library goes on drawing such a window, so `ui` must not.
     in_tray: bool,
     tray_rx: Option<std::sync::mpsc::Receiver<tray::TrayCmd>>,
@@ -1018,6 +1024,12 @@ impl eframe::App for App {
 
     fn output_hook(&mut self, _ctx: &egui::Context, output: &mut egui::FullOutput) {
         self.clipboard.push(&output.platform_output);
+        #[cfg(target_os = "linux")]
+        if let (Some(n), Some(v)) = (&self.nudge, output.viewport_output.get(&egui::ViewportId::ROOT))
+            && self.last_frame.is_some_and(|t| t.elapsed() < Duration::from_secs(1)) // not while nothing is drawn
+        {
+            n.drawn(v.repaint_delay);
+        }
     }
 
     fn on_exit(&mut self) {

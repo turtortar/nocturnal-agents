@@ -1,0 +1,54 @@
+# Builds the packages. For a tag like v0.1.0 it also makes a draft of a release with them; you look at it and publish it.
+name: release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    # An old system on purpose: what is built here runs on every distribution with glibc 2.35 or newer.
+    container: ubuntu:22.04
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev binutils xz-utils python3 ca-certificates curl git
+      - uses: actions/checkout@v7
+      - run: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal && echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - run: cargo build --release --locked
+      - run: git config --global --add safe.directory "$PWD" && packaging/package.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: dist/*
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: cargo build --release --locked
+      - shell: bash
+        run: |
+          name=nocturnal-agents-$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)-windows-x86_64
+          mkdir -p dist/$name
+          PYTHONUTF8=1 python packaging/licences.py x86_64-pc-windows-msvc > dist/$name/THIRD-PARTY-LICENCES.txt
+          cp target/release/nocturnal-agents.exe target/release/nocturnal-agents-ctl.exe LICENSE README.md THIRD-PARTY.md docs/CLI-windows.md dist/$name/
+          cd dist && 7z a $name.zip $name && rm -r $name
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: dist/*
+  draft:
+    if: github.ref_type == 'tag'
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+          path: dist
+      - run: cd dist && rm -f SHA256SUMS && sha256sum * > SHA256SUMS && gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --generate-notes ./*
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,50 @@
+# Helping with Nocturnal Agents
+
+**Something does not work?** Open an issue with your distribution, desktop, X11 or Wayland, and the output of
+`nocturnal-agents-ctl self-test` and `nocturnal-agents-ctl status`. Reports from desktops marked "not yet on a real PC" in the
+[README](README.md) help most, also when everything works.
+
+## Building and testing
+
+```sh
+cargo build --release
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+```
+
+A test copy of the app that cannot change anything on your PC, on an invisible desktop, with invented agents:
+
+```sh
+scripts/try-in-sandbox.sh --demo /tmp/try-1 target/release
+```
+
+The first lines of that script say how to click in it and take pictures.
+
+## How it is built
+
+| Folder | What |
+| --- | --- |
+| `crates/core` | Everything that knows about the PC and the agents. `src/linux` is the Linux side; Windows calls lie beside the shared code. |
+| `crates/app` | The window (egui). It draws and asks; what it learns comes from threads, so it never waits. |
+| `crates/ctl` | `nocturnal-agents-ctl`. Its help text is the source of `docs/CLI.md` and `docs/CLI-windows.md`. |
+| `vendor/egui-wgpu` | A copy with one changed line, see its `src/lib.rs`. |
+| `packaging`, `scripts` | Packages; tools for users and developers. |
+
+## Rules that keep a user's PC safe
+
+1. **Write down first, then change.** Every change to the PC goes through the journal (`crates/core/src/changes.rs`) with its
+   original value, so that the app, its helper after a crash, or the next login can undo it.
+2. **Do not fight.** If someone else changed a setting after the app did, it stays as they left it.
+3. **No network code.** Sockets are forbidden by `clippy.toml`, and a test fails if a networking library comes in.
+4. **No secrets.** Key files are never read. Prompts and command output never go into logs or the command line tool's output.
+5. **No crash on purpose.** `unwrap`, `expect` and `panic` are errors outside of tests.
+6. **Cheap when idle.** The app runs all night: no loop without a pause, no program started where a file or a D-Bus call will do.
+
+After changing the help text: `UPDATE_DOCS=1 cargo test -p nocturnal-agents-ctl`.
+
+## Making a release
+
+Raise `version` in `Cargo.toml`, run `cargo check` (it updates `Cargo.lock`), commit, then push a tag such as `v0.2.0`. GitHub builds the packages on Ubuntu
+22.04 and on Windows and makes a draft of the release. Try the packages, then publish it.
+
+By sending a change you agree that it is under the [MIT licence](LICENSE).

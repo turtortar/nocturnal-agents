@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Nocturnal Agents
+GenericName=Keep awake for AI agents
+Comment=Keeps the PC awake, also with the lid closed, while AI coding agents work
+Exec=nocturnal-agents
+Icon=nocturnal-agents
+Terminal=false
+Categories=Utility;
+Keywords=awake;sleep;lid;agent;claude;codex;caffeine;
+StartupNotify=true
+StartupWMClass=nocturnal-agents
