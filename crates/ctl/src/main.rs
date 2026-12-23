@@ -1150,9 +1150,12 @@ fn detach_watchdog(pid: u32, created: u64, run_id: &str) -> Out {
     // systemd-run becomes the watchdog (same pid) once the scope exists; without systemd, start it directly.
     #[cfg(target_os = "linux")]
     let spawned = spawn(true).and_then(|mut c| {
-        let exe = format!("/proc/{}/exe", c.id());
+        let (exe, words) = (format!("/proc/{}/exe", c.id()), format!("/proc/{}/cmdline", c.id()));
         for _ in 0..300 {
-            if std::fs::read_link(&exe).is_ok_and(|p| p == me) {
+            // For a moment a new process still looks like this one, `--detach` and all: that is not the watchdog yet. The
+            // words are read first, or the change to systemd-run could fall between the two looks.
+            let new = std::fs::read(&words).is_ok_and(|w| !w.is_empty() && !w.split(|b| *b == 0).any(|w| w == b"--detach"));
+            if new && std::fs::read_link(&exe).is_ok_and(|p| p == me) {
                 return Ok(c);
             }
             if c.try_wait()?.is_some() {

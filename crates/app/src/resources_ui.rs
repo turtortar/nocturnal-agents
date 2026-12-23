@@ -218,6 +218,17 @@ fn gpu_name(i: usize, adapter: Option<&str>) -> String {
     maker.map_or_else(|| format!("GPU {i}"), |m| format!("GPU {i} ({m})"))
 }
 
+/// How an agent's mark looks in the list: at work, and it does not move.
+const STILL: crate::mascot::Look = crate::mascot::Look { busy: true, pose: crate::mascot::Pose::Idle, age: 0.0, turned: 0.0 };
+
+/// This app or its helper: no mystery, even where no package says so.
+fn own_program(exe: &str) -> bool {
+    static FOLDER: std::sync::OnceLock<Option<std::path::PathBuf>> = std::sync::OnceLock::new();
+    let folder = FOLDER.get_or_init(|| std::env::current_exe().ok()?.parent().map(std::path::Path::to_path_buf));
+    let exe = std::path::Path::new(exe);
+    exe.parent() == folder.as_deref() && exe.file_name().is_some_and(|n| n.to_string_lossy().starts_with("nocturnal-agents"))
+}
+
 /// A tile of the page head: what it sorts by, its name, (reading, details on hover), how full.
 type Tile = (Option<By>, String, (String, String), Option<f32>);
 /// Time of the reading and NVIDIA temperature (bits) the tiles were made from.
@@ -343,7 +354,8 @@ impl ResourcesView {
         ];
         for (i, by) in [(0, By::Gpu0), (1, By::Gpu1)] {
             let Some((n, u)) = &t.gpu[i] else { continue };
-            let (value, more) = match warm.as_ref().filter(|_| i == 1) {
+            // The temperature comes from nvidia-smi, whichever number that card has here.
+            let (value, more) = match warm.as_ref().filter(|_| n.contains("NVIDIA")) {
                 Some(c) => (format!("{u:.0} %|{c}"), format!("{n}\nTemperature: {c}")),
                 None => (format!("{u:.0} %"), n.clone()),
             };
@@ -567,7 +579,11 @@ impl ResourcesView {
                 match icon {
                     _ if let Some(k) = mine => crate::mascot::logo(&p, spot.center(), 16.0, crate::mascot::own_logo(k), color),
                     Some(t) => drop(p.image(t.id(), spot, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), egui::Color32::WHITE)),
-                    None => drop(p.rect_filled(spot.shrink(3.0), 3.0, color.gamma_multiply(0.45))),
+                    // An agent without a picture of its own shows its mark, as on the Agents page.
+                    None => match tag.filter(|_| !child) {
+                        Some(k) => crate::mascot::agent(&p, egui::pos2(spot.center().x, spot.bottom() - if k == AgentKind::ClaudeCode { 3.0 } else { 1.0 }), if k == AgentKind::ClaudeCode { 11.0 } else { 16.0 }, k, STILL, style::card()),
+                        None => drop(p.rect_filled(spot.shrink(3.0), 3.0, color.gamma_multiply(0.45))),
+                    },
                 }
                 let mut job = egui::text::LayoutJob::default();
                 let plain = |size: f32, c: egui::Color32| egui::TextFormat::simple(egui::FontId::proportional(size), c);
@@ -985,7 +1001,7 @@ impl ResourcesView {
             .iter()
             .filter(|p| self.lines.contains_key(&p.pid))
             .map(|p| (p, self.lines.get(&p.pid).and_then(|l| l.exe.as_deref())))
-            .map(|(p, exe)| Member { proc: p, exe, nameless: exe.is_some_and(|e| self.looks.nameless(&self.ctx, e)), agent: self.tags.contains_key(&p.pid), session: sessions.contains(&p.pid), window: windows.contains(&p.pid) })
+            .map(|(p, exe)| Member { proc: p, exe, nameless: exe.is_some_and(|e| !own_program(e) && self.looks.nameless(&self.ctx, e)), agent: self.tags.contains_key(&p.pid), session: sessions.contains(&p.pid), window: windows.contains(&p.pid) })
             .collect();
         self.groups = task::group(&members);
         (self.sample, self.read_at) = (Some(Rc::new(sample)), Some(Instant::now()));

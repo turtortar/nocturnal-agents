@@ -92,7 +92,9 @@ fn is_system_path(exe: &str) -> bool {
 
 #[cfg(target_os = "linux")]
 fn is_system_path(exe: &str) -> bool {
-    ["/usr/lib/systemd/", "/usr/lib/polkit-1/", "/usr/lib/kf6/", "/usr/lib/libexec/", "/usr/libexec/", "/usr/lib/plasma", "/usr/bin/kwin", "/usr/bin/plasma"].iter().any(|p| exe.starts_with(p))
+    ["/usr/lib/systemd/", "/usr/lib/polkit-1/", "/usr/lib/kf6/", "/usr/lib/libexec/", "/usr/libexec/", "/usr/lib/plasma", "/usr/bin/kwin", "/usr/bin/plasma",
+        "/usr/bin/gnome-shell", "/usr/bin/gnome-session", "/usr/lib/gnome-", "/usr/lib/gsd-", "/usr/lib/gvfs", "/usr/bin/cinnamon", "/usr/bin/csd-", "/usr/bin/mate-", "/usr/bin/marco", "/usr/bin/xfce4-", "/usr/bin/xfwm4", "/usr/bin/xfdesktop", "/usr/bin/xfsettingsd",
+        "/usr/bin/lxqt-", "/usr/bin/sway", "/usr/bin/Hyprland", "/usr/bin/Xwayland", "/usr/bin/cosmic-", "/usr/lib/xorg/", "/usr/lib/Xorg"].iter().any(|p| exe.starts_with(p))
 }
 
 /// One process, as the list showed it.
@@ -351,7 +353,9 @@ pub struct Group {
 #[cfg(windows)]
 const LAUNCHERS: &[&str] = &["explorer", "services", "svchost", "wininit", "winlogon", "userinit", "sihost", "smss", "csrss", "taskhostw", "system", "runtimebroker"];
 #[cfg(target_os = "linux")]
-const LAUNCHERS: &[&str] = &["systemd", "init", "plasmashell", "krunner", "kded6", "dbus-daemon", "dbus-broker", "dbus-broker-launch", "kwin_wayland", "ksmserver", "kthreadd", "sddm-helper", "startplasma-wayland"];
+const LAUNCHERS: &[&str] = &["systemd", "init", "plasmashell", "krunner", "kded6", "dbus-daemon", "dbus-broker", "dbus-broker-launch", "kwin_wayland", "ksmserver", "kthreadd", "sddm-helper", "startplasma-wayland", "startplasma-x11",
+    "gnome-shell", "gnome-session-binary", "gnome-session-service", "gdm-session-worker", "cinnamon", "cinnamon-session", "mate-session", "mate-panel", "xfce4-session", "xfce4-panel", "xfdesktop",
+    "lxqt-session", "lxqt-panel", "budgie-panel", "cosmic-session", "cosmic-comp", "cosmic-panel", "sway", "hyprland", "niri", "river", "labwc", "wayfire", "i3", "openbox", "lightdm", "ly", "greetd"];
 
 /// Each program with everything it started. An agent stands on its own, not under the terminal it
 /// runs in. Programs of the same name become one line, agents do not.
