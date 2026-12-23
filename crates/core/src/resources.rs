@@ -666,6 +666,8 @@ mod tests {
         assert!(a.totals.mem_total > 0 && a.totals.mem_used > 0);
         std::thread::sleep(std::time::Duration::from_millis(1100));
         let t = s.sample().unwrap().totals;
-        assert!(t.disks.iter().any(|d| d.letters.split_whitespace().any(|m| m == if cfg!(windows) { "C:" } else { "/" }) && d.total > 0), "the system disk with its size: {:?}", t.disks);
+        // In a container the system may lie on no disk at all.
+        let on_a_disk = cfg!(windows) || std::fs::read_to_string("/proc/self/mounts").unwrap().lines().any(|l| l.starts_with("/dev/") && l.split(' ').nth(1) == Some("/"));
+        assert!(!on_a_disk || t.disks.iter().any(|d| d.letters.split_whitespace().any(|m| m == if cfg!(windows) { "C:" } else { "/" }) && d.total > 0), "the system disk with its size: {:?}", t.disks);
     }
 }

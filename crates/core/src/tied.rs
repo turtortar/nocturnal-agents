@@ -132,6 +132,15 @@ pub fn end_with_app(cmd: &mut Command) {
     }
 }
 
+/// Ends the crash helper of this process, which is about to start anew with other graphics and a helper of its own.
+/// Only after everything is restored.
+#[cfg(target_os = "linux")]
+pub fn end_helper(pid: u32, created: Option<u64>) {
+    if crate::sys::real_process_alive(pid, created) && let Ok(pid) = i32::try_from(pid) {
+        unsafe { libc::kill(pid, libc::SIGTERM); }
+    }
+}
+
 #[cfg(target_os = "linux")]
 pub fn run_tied(exe: &Path, args: &[&str], patience: Duration) -> bool {
     use std::os::unix::process::CommandExt;

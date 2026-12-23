@@ -308,10 +308,18 @@ pub fn notify(title: &str, text: &str) {
         let mut cmd = std::process::Command::new("notify-send");
         cmd.args(["--app-name=Nocturnal Agents", "--icon=nocturnal-agents", "--action=default=Open", "--", &title, &text]);
         nocturnal_core::tied::end_with_app(&mut cmd); // it waits for the click as long as the notification is listed
-        if let Ok(out) = cmd.output()
-            && out.status.success() && String::from_utf8_lossy(&out.stdout).trim() == "default"
-        {
-            send(TrayCmd::Open);
+        match cmd.output() {
+            Ok(out) if out.status.success() => if String::from_utf8_lossy(&out.stdout).trim() == "default" { send(TrayCmd::Open) },
+            _ => show(&title, &text), // not installed, or older than 0.8: no actions
         }
     });
+}
+
+/// A notification without a click.
+#[cfg(target_os = "linux")]
+pub fn show(title: &str, text: &str) {
+    use nocturnal_core::bus::{Bus, Object, Value};
+    const DESKTOP: Object = Object { bus: Bus::Session, service: "org.freedesktop.Notifications", path: "/org/freedesktop/Notifications", interface: "org.freedesktop.Notifications" };
+    let hints = std::collections::HashMap::<&str, Value>::new();
+    let _: Result<u32, _> = DESKTOP.call("Notify", &("Nocturnal Agents", 0_u32, "nocturnal-agents", title, text, Vec::<&str>::new(), hints, -1_i32));
 }

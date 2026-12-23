@@ -862,7 +862,7 @@ fn keep_awake(store: &Store, o: &Opts, mode: &str) -> Out {
         }
         Err(e) => {
             log(store, Level::Error, "ctl_keep_awake_on_failed", &e);
-            fail(1, if e.starts_with("LOCKED_RETRY") { "LOCKED_RETRY" } else { "APPLY_FAILED" }, format!("Nothing is left changed (rolled back): {e}"))
+            fail(1, if e.starts_with("LOCKED_RETRY") { "LOCKED_RETRY" } else { "APPLY_FAILED" }, if e.contains("rollback also failed") { format!("Not everything could be changed, and not everything could be undone: {e}\nRun: nocturnal-agents-ctl restore --yes") } else { format!("Nothing is left changed (rolled back): {e}") })
         }
     }
 }

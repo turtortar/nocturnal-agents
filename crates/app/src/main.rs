@@ -170,12 +170,22 @@ fn main() {
     };
     if let Err(e) = eframe::run_native(TITLE, native_options(), Box::new(creator)) {
         log(&store, Level::Error, "ui_failed", &e.to_string());
+        #[cfg(target_os = "linux")]
+        let helper = marker.watchdog_pid.map(|pid| (pid, marker.watchdog_created));
         // `App::on_exit` may not have run; shutdown is idempotent, so run it here too.
-        if let Err(e) = shutdown(&RealSystem, &store, &mut marker) {
-            log(&store, Level::Danger, "shutdown_restore_failed", &e);
+        let restored = shutdown(&RealSystem, &store, &mut marker);
+        if let Err(e) = &restored {
+            log(&store, Level::Danger, "shutdown_restore_failed", e);
         }
         #[cfg(target_os = "linux")]
-        graphics::try_next();
+        {
+            if let (Ok(_), Some((pid, created))) = (&restored, helper) { nocturnal_core::tied::end_helper(pid, created); }
+            graphics::try_next();
+            // Started from a menu nobody sees the log.
+            let why = format!("Is a Vulkan or OpenGL driver (Mesa) installed? {e}");
+            eprintln!("Nocturnal Agents cannot open its window. {why}");
+            tray::show("Nocturnal Agents cannot open its window", &why);
+        }
         std::process::exit(1);
     }
 }
