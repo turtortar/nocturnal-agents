@@ -55,7 +55,8 @@ After changing the help text: `UPDATE_DOCS=1 cargo test -p nocturnal-agents-ctl`
 
 ## Making a release
 
-Raise `version` in `Cargo.toml`, run `cargo check` (it updates `Cargo.lock`), commit, then push a tag such as `v0.2.0`. GitHub builds the packages on Ubuntu
-22.04 and on Windows and makes a draft of the release. Try the packages, then publish it.
+Raise `version` in `Cargo.toml`, run `cargo check` (it updates `Cargo.lock`), commit and push. Then start the workflow *release* on GitHub (Actions, release,
+Run workflow). It builds the packages on Ubuntu 22.04 and on Windows and makes the drafts of two releases, `v0.2.0-linux` and `v0.2.0-windows`. Try the
+packages, then publish both.
 
 By sending a change you agree that it is under the [MIT licence](LICENSE).

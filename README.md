@@ -32,17 +32,29 @@ The pictures show invented agents, servers and hardware.
 **Agents it knows well** (what they do now, messages, working or resting): Claude Code, Codex, OpenCode and Antigravity.
 **Agents it sees running:** Gemini CLI, Copilot CLI, Cursor Agent, Aider, Qwen Code, Amp, Goose and others.
 
+## Download
+
+Linux and Windows each have a release of their own on the [Releases](../../releases) page, with the source code beside it. Both are
+built from the same source, the one in this repository.
+
+| | Take this file |
+| --- | --- |
+| Debian, Ubuntu, Mint | `nocturnal-agents_…_amd64.deb` |
+| Every other Linux | `nocturnal-agents-…-linux-x86_64.tar.gz` |
+| Windows 10 and 11 | `nocturnal-agents-…-windows-x86_64.zip` |
+| Source code | `Source code (zip)` or `Source code (tar.gz)`, at the end of each release |
+
 ## Install on Linux
 
 You need a 64-bit PC (x86_64) with glibc 2.35 or newer: Ubuntu 22.04, Debian 12, Fedora 36, Arch, openSUSE Tumbleweed or later.
 
-**Debian, Ubuntu, Mint:** download the `.deb` from [Releases](../../releases), then
+**Debian, Ubuntu, Mint:** download the `.deb`, then
 
 ```sh
 sudo apt install ./nocturnal-agents_*_amd64.deb
 ```
 
-**Every other distribution:** download the `.tar.gz` from [Releases](../../releases), then
+**Every other distribution:** download the `linux-x86_64.tar.gz`, then
 
 ```sh
 tar xf nocturnal-agents-*-linux-x86_64.tar.gz
@@ -94,13 +106,16 @@ Some limits of Linux itself:
 - Where only systemd keeps the PC awake, the command line tool alone cannot do it; the app has to run.
 - With the lid closed a laptop gets warmer. The app measures that and reacts, but do not put a working laptop into a bag.
 
-## Windows
+## Install on Windows
 
-Download the `.zip` from [Releases](../../releases), unpack it anywhere and start `nocturnal-agents.exe` (Windows 10 or 11, 64-bit).
+Download the `windows-x86_64.zip`, unpack it anywhere and start `nocturnal-agents.exe` (Windows 10 or 11, 64-bit).
 Windows warns about it because the program is not signed. Keep both programs in the same folder.
 
 Its tests run on a real Windows after every change. The window itself has so far only been tried under Wine, not on a real Windows PC:
 if something looks wrong there, please open an issue.
+
+**From the source:** install [Rust](https://rustup.rs) with the Visual Studio Build Tools it asks for, then `cargo build --release`. The two programs are
+in `target\release`.
 
 ## The command line tool
 

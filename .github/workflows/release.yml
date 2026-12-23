@@ -1,9 +1,13 @@
-# Builds the packages. For a tag like v0.1.0 it also makes a draft of a release with them; you look at it and publish it.
+# Builds the packages, on demand: Actions, release, "Run workflow". It also makes the drafts of two releases, one for Linux and
+# one for Windows; you look at them and publish them. GitHub adds the source code to each.
 name: release
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      drafts:
+        description: Make the drafts of the two releases
+        type: boolean
+        default: true
 permissions:
   contents: read
 jobs:
@@ -34,16 +38,25 @@ jobs:
           name: windows
           path: dist/*
   draft:
-    if: github.ref_type == 'tag'
+    if: inputs.drafts
     needs: [linux, windows]
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { system: linux, name: Linux }
+          - { system: windows, name: Windows }
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          merge-multiple: true
+          name: ${{ matrix.system }}
           path: dist
-      - run: cd dist && rm -f SHA256SUMS && sha256sum * > SHA256SUMS && gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --generate-notes ./*
+      - run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          cd dist && rm -f SHA256SUMS && sha256sum * > SHA256SUMS
+          gh release create "v$version-${{ matrix.system }}" --target "$GITHUB_SHA" --draft --title "Nocturnal Agents $version for ${{ matrix.name }}" --notes-file "../packaging/release-${{ matrix.system }}.md" ./*
         env:
           GH_TOKEN: ${{ github.token }}
