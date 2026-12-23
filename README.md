@@ -2,79 +2,84 @@
 <h1 align="center">Nocturnal Agents</h1>
 <p align="center">Keeps your laptop awake, also with the lid closed, for as long as your AI coding agents work.<br>
 When they are done, your own sleep settings count again.</p>
+<p align="center">
+<b><a href="#download">Download</a></b> ·
+<a href="#install-on-linux">Install on Linux</a> ·
+<a href="#install-on-windows">Install on Windows</a> ·
+<a href="#first-steps">First steps</a> ·
+<a href="#if-something-goes-wrong">Help</a> ·
+<a href="#the-command-line-tool">Command line</a>
+</p>
 
-![Home: a Claude Code session is working, so the PC stays awake](docs/pictures/home.png)
+> [!NOTE]
+> **Experimental:** this is an early version for Linux and Windows, and not everything has been checked yet. There is no version for macOS.
+
+![The Home page. It says "Keeping the PC awake" because a Claude Code session is working. Below: the switch Off, Auto, Always On, the running agents, processor temperature, battery and screen.](docs/pictures/home.png)
 
 ## What it does
 
-- **Keep awake.** *Auto* keeps the PC awake only while an agent, a Colab job, an SSH or a Remote Desktop session works, and for
-  two minutes after that. *Always On* and *Off* do what they say. Close the lid and walk away.
-- **Agents.** One list of all agents on this PC: what each one is doing now, for how long, its last messages and steps. You can
-  pause or end one.
-- **Servers.** Your Google Colab sessions with their code and output, SSH and Remote Desktop connections, and the devices of
+- **Keeps the PC awake.** *Auto* does it only while an agent, a Colab job, an SSH or a Remote Desktop session works, and for two
+  minutes after that. *Always On* and *Off* do what they say.
+- **Shows your agents.** What each one is doing now, for how long, its last messages and steps. You can pause or end one.
+- **Shows your servers.** Google Colab sessions with their code and output, SSH and Remote Desktop connections, and the devices of
   your Tailscale network.
-- **Resources.** Processor, memory, graphics card, disk and network of every program, and which agent started it.
-- **Cooler with the lid closed.** Limits the processor step by step as it gets warmer, and can put the PC to sleep if it gets
-  too hot.
-- **Screen off, lock, sound.** Turn the screen off without stopping anything, and mute the PC while it is dark.
-- **Undo, always.** Each change is written down before it is made. If the app crashes, a small helper puts everything back; after
-  a power cut the next login does.
-- **Private.** No account, no telemetry, no network code. The app reads the agents' own files on your PC, and nothing leaves it.
-  (One setting, off at first, lets Google's own `colab` tool ask Google whether your sessions still run.)
+- **Shows what uses the PC.** Processor, memory, graphics card, disk and network of every program, and which agent started it.
+- **Keeps it cooler with the lid closed.** Slows the processor step by step as it gets warmer, and puts the PC to sleep if it stays
+  too hot. You can change or turn off both.
+- **Turns the screen off** without stopping anything, and can mute the PC while it is dark.
+- **Undoes everything.** Each change is written down before it is made. If the app crashes, a small helper puts everything back;
+  after a power cut the next login does.
+- **Stays private.** No account, no telemetry, no network code. The app reads the agents' own files on your PC, and nothing leaves
+  it. (One setting, off at first, lets Google's own `colab` tool ask Google whether your sessions still run.)
 
-| | |
+**Agents it knows well** (what they do now, messages, working or resting): Claude Code, Codex, OpenCode and Antigravity.<br>
+**Agents it sees running:** Gemini CLI, Copilot CLI, Cursor Agent, Aider, Qwen Code, Amp, Goose and others.
+
+| Agents and Servers | Resources and Settings |
 | --- | --- |
-| ![Agents](docs/pictures/agents.png) | ![Servers](docs/pictures/servers.png) |
-| ![Resources](docs/pictures/resources.png) | ![Settings](docs/pictures/settings.png) |
+| ![The Agents page: a list of working and resting agents, and the conversation and steps of the chosen one](docs/pictures/agents.png) | ![The Resources page: meters for processor, memory, graphics card and disk, and a list of programs sorted by agent](docs/pictures/resources.png) |
+| ![The Servers page: Colab sessions and Tailscale devices, and the code and output of the chosen session](docs/pictures/servers.png) | ![The Settings page: switches for the app and for keep-awake](docs/pictures/settings.png) |
 
 The pictures show invented agents, servers and hardware.
 
-**Agents it knows well** (what they do now, messages, working or resting): Claude Code, Codex, OpenCode and Antigravity.
-**Agents it sees running:** Gemini CLI, Copilot CLI, Cursor Agent, Aider, Qwen Code, Amp, Goose and others.
-
 ## Download
 
-Linux and Windows each have a release of their own on the [Releases](../../releases) page, with the source code beside it. Both are
-built from the same source, the one in this repository.
+Take the file for your system from the [Releases](../../releases) page. Linux and Windows have a release each.
 
-| | Take this file |
-| --- | --- |
-| Debian, Ubuntu, Mint | `nocturnal-agents_…_amd64.deb` |
-| Every other Linux | `nocturnal-agents-…-linux-x86_64.tar.gz` |
-| Windows 10 and 11 | `nocturnal-agents-…-windows-x86_64.zip` |
-| Source code | `Source code (zip)` or `Source code (tar.gz)`, at the end of each release |
+| Your system | File | Then |
+| --- | --- | --- |
+| Debian, Ubuntu, Mint | `nocturnal-agents_…_amd64.deb` | [Install on Linux](#install-on-linux) |
+| Every other Linux | `nocturnal-agents-…-linux-x86_64.tar.gz` | [Install on Linux](#install-on-linux) |
+| Windows 10 and 11 | `nocturnal-agents-…-windows-x86_64.zip` | [Install on Windows](#install-on-windows) |
+
+All need a 64-bit Intel or AMD processor (x86_64). `SHA256SUMS` beside the files is for checking a download.
 
 ## Install on Linux
 
-You need a 64-bit PC (x86_64) with glibc 2.35 or newer: Ubuntu 22.04, Debian 12, Fedora 36, Arch, openSUSE Tumbleweed or later.
+You need glibc 2.35 or newer: Ubuntu 22.04, Debian 12, Fedora 36, Arch, openSUSE Tumbleweed or later.
 
-**Debian, Ubuntu, Mint:** download the `.deb`, then
+**Debian, Ubuntu, Mint:** open a terminal in the folder with the `.deb`, then
 
 ```sh
 sudo apt install ./nocturnal-agents_*_amd64.deb
 ```
 
-**Every other distribution:** download the `linux-x86_64.tar.gz`, then
+**Every other distribution:** open a terminal in the folder with the `.tar.gz`, then
 
 ```sh
 tar xf nocturnal-agents-*-linux-x86_64.tar.gz
 cd nocturnal-agents-*-linux-x86_64
-./install.sh              # for you, into ~/.local; no root needed
-sudo ./install.sh --system    # or for everyone, into /usr/local
+./install.sh                  # for you, into ~/.local; no root needed
 ```
 
-`./install.sh --remove` takes it away again. Your settings stay in `~/.config/nocturnal-agents` until you delete them.
+(`sudo ./install.sh --system` installs it for everyone, into `/usr/local`.)
 
-**From the source:** install [Rust](https://rustup.rs) and a C compiler, then
+Now start **Nocturnal Agents** from your menu and go on with the [first steps](#first-steps).
 
-```sh
-cargo build --release
-packaging/package.sh      # makes the .tar.gz and the .deb in dist/
-```
+<details>
+<summary><b>Optional: let the app limit the processor</b></summary>
 
-### Cooler with the lid closed (optional)
-
-Only root may limit the processor on Linux. Without that the app uses the power-saver profile. To let your account do it:
+Only root may do that on Linux. Without it the app uses the power-saver profile. To let your account do it:
 
 ```sh
 sudo sh /usr/share/nocturnal-agents/allow-cpu-limits.sh             # from the .deb
@@ -82,8 +87,20 @@ sudo sh ~/.local/share/doc/nocturnal-agents/allow-cpu-limits.sh     # from the .
 ```
 
 The same with `--undo` at the end takes it back.
+</details>
 
-## Which desktops
+<details>
+<summary><b>Build it from the source</b></summary>
+
+Install [Rust](https://rustup.rs) and a C compiler, then
+
+```sh
+cargo build --release
+packaging/package.sh      # makes the .tar.gz and the .deb in dist/
+```
+</details>
+
+### Which desktops
 
 | Desktop | Awake with the lid closed | Screen off | How well tested |
 | --- | --- | --- | --- |
@@ -95,27 +112,69 @@ The same with `--undo` at the end takes it back.
 
 ¹ Changed and put back with the real programs of Ubuntu 22.04, but not yet used on a real laptop with this desktop.
 
-The app itself runs on X11 and on Wayland, with Vulkan or with OpenGL.
-
-Without systemd it should work with elogind (not tried). If something does not work on your desktop, please open an issue with the output of
-`nocturnal-agents-ctl self-test` and `nocturnal-agents-ctl status`. `nocturnal-agents-ctl help linux` says how each part works.
-
-Some limits of Linux itself:
-
-- GNOME shows no tray icons without the extension *AppIndicator*. Without it, closing the window ends the app.
-- Where only systemd keeps the PC awake, the command line tool alone cannot do it; the app has to run.
-- With the lid closed a laptop gets warmer. The app measures that and reacts, but do not put a working laptop into a bag.
+The app runs on X11 and on Wayland, with Vulkan or with OpenGL. Without systemd it should work with elogind (not tried).
+`nocturnal-agents-ctl help linux` says how each part works.
 
 ## Install on Windows
 
-Download the `windows-x86_64.zip`, unpack it anywhere and start `nocturnal-agents.exe` (Windows 10 or 11, 64-bit).
-Windows warns about it because the program is not signed. Keep both programs in the same folder.
+1. Unpack the `.zip` into a folder where the app can stay, not a temporary one. Keep both programs together.
+2. Start `nocturnal-agents.exe`.
+3. Windows may say that it protected your PC, because the program is not signed. If you downloaded it from the Releases page here,
+   choose *More info*, then *Run anyway*.
 
-Its tests run on a real Windows after every change. The window has been tried on one Windows 11 PC so far: if something looks wrong on
-yours, please open an issue.
+Go on with the [first steps](#first-steps).
 
-**From the source:** install [Rust](https://rustup.rs) with the Visual Studio Build Tools it asks for, then `cargo build --release`. The two programs are
+Its tests run on a real Windows after every change. The window has been tried on one Windows 11 PC so far.
+
+<details>
+<summary><b>Build it from the source</b></summary>
+
+Install [Rust](https://rustup.rs) with the Visual Studio Build Tools it asks for, then run `cargo build --release`. The two programs are
 in `target\release`.
+</details>
+
+## First steps
+
+1. On *Home*, choose **Auto**. After the installation it is *Off*, and the laptop still sleeps when you close the lid.
+2. On a laptop a note about cooling appears. *OK* keeps the processor limits for the closed lid.
+3. Start your agent as always, in a terminal or in its own app. It appears on *Home* by itself.
+4. When *Home* says **Keeping the PC awake**, you can close the lid and walk away.
+
+Closing the window does not end the app: it stays in the system tray, on Windows next to the clock. Right-click its icon and choose
+*Exit* to end it. That puts all your settings back.
+
+> [!WARNING]
+> A laptop that works with the lid closed gets warm. Do not put it into a bag while the app keeps it awake.
+
+### Update or remove it
+
+The app never looks for updates, because it has no network code. For a new version, choose *Exit* first, then install it like the first
+time; on Windows, replace the files in the folder. Your settings stay.
+
+To remove it, turn off *Start when I sign in* in the settings if it is on, choose *Exit*, then:
+
+| | Remove the app | Your settings and logs, if you want them gone too |
+| --- | --- | --- |
+| From the `.deb` | `sudo apt remove nocturnal-agents` | `~/.config/nocturnal-agents` and `~/.local/share/nocturnal-agents` |
+| From the `.tar.gz` | `./install.sh --remove` in the unpacked folder | the same two folders |
+| Windows | delete its folder | `%LOCALAPPDATA%\Nocturnal Agents` |
+
+## If something goes wrong
+
+**The laptop still sleeps with the lid closed.** Look at *Home*: is it on *Auto* or *Always On*? *Auto* needs an agent that is working,
+not one that waits for you; *Count waiting agents* in the settings changes that. The app has to be running.
+
+**My power or lid settings are not as before.** `nocturnal-agents-ctl restore` puts everything back. `restore --force` does it even if
+the app's notes are unreadable.
+
+**Linux: the window does not open or stays black.** `NOCTURNAL_AGENTS_GRAPHICS=opengl nocturnal-agents` draws without Vulkan. (The app
+tries that by itself if Vulkan fails.)
+
+**GNOME: there is no tray icon.** GNOME needs the extension *AppIndicator* for that. Without it, closing the window ends the app.
+
+**Something else?** Please [open an issue](../../issues) with your system and the output of `nocturnal-agents-ctl self-test` and
+`nocturnal-agents-ctl status`. `nocturnal-agents-ctl diagnostics bundle` collects more in one folder. Look through it before you share
+it.
 
 ## The command line tool
 
@@ -128,21 +187,17 @@ nocturnal-agents-ctl restore       # undo everything the app changed
 nocturnal-agents-ctl agents list
 ```
 
+On Windows, open a terminal in the app's folder and write `.\nocturnal-agents-ctl.exe` instead of `nocturnal-agents-ctl`. Where only
+systemd keeps a Linux PC awake, the tool alone cannot do it: the app has to run.
+
 All commands: [Linux](docs/CLI.md), [Windows](docs/CLI-windows.md).
 
-## If something went wrong
+## Help and licence
 
-1. `nocturnal-agents-ctl restore` puts everything back. `restore --force` does it even if the app's notes are unreadable.
-2. The window does not open or stays black: `NOCTURNAL_AGENTS_GRAPHICS=opengl nocturnal-agents` draws without Vulkan. (The app
-   tries that by itself if Vulkan fails.)
-3. `nocturnal-agents-ctl diagnostics bundle` collects what is needed for a report in one folder. Look through it before you
-   share it.
+Reports from desktops that are not well tested yet help most, also when everything works. [CONTRIBUTING.md](CONTRIBUTING.md) says how to
+build, test and change the app.
 
-## Licence
-
-[MIT](LICENSE). Work of others in this app: [THIRD-PARTY.md](THIRD-PARTY.md). Names and marks of the agents belong to their owners;
-this app is not made or supported by any of them.
+[MIT licence](LICENSE). Work of others in this app: [THIRD-PARTY.md](THIRD-PARTY.md). Names and marks of the agents belong to their
+owners; this app is not made or supported by any of them.
 
 This app was made using [Claude](https://claude.com), an AI model by Anthropic.
-
-Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md).
