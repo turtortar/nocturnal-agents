@@ -12,14 +12,15 @@ When they are done, your own sleep settings count again.</p>
 </p>
 
 > [!NOTE]
-> **Experimental:** this is an early version for Linux and Windows, and not everything has been checked yet. There is no version for macOS.
+> **Experimental:** this is an early version, and not everything has been checked yet. On Windows it has been tried on only one PC so far,
+> with Windows 11. For Linux, see [how well each desktop is tested](#which-linux-desktops). There is no version for macOS.
 
 ![The Home page. It says "Keeping the PC awake" because a Claude Code session is working. Below: the switch Off, Auto, Always On, the running agents, processor temperature, battery and screen.](docs/pictures/home.png)
 
 ## What it does
 
 - **Keeps the PC awake.** *Auto* does it only while an agent, a Colab job, an SSH or a Remote Desktop session works, and for two
-  minutes after that. *Always On* and *Off* do what they say.
+  minutes after that. *Always On* does it all the time, *Off* never.
 - **Shows your agents.** What each one is doing now, for how long, its last messages and steps. You can pause or end one.
 - **Shows your servers.** Google Colab sessions with their code and output, SSH and Remote Desktop connections, and the devices of
   your Tailscale network.
@@ -54,13 +55,15 @@ Take the file for your system from the [Releases](../../releases) page. Linux an
 
 All need a 64-bit Intel or AMD processor (x86_64). `SHA256SUMS` beside the files is for checking a download.
 
+The app never looks for updates by itself, so check the [Releases](../../releases) page now and then.
+
 ---
 
 ## 🐧 Linux
 
 ### Install on Linux
 
-You need glibc 2.35 or newer: Ubuntu 22.04, Debian 12, Fedora 36, Arch, openSUSE Tumbleweed or later.
+You need glibc 2.35 or newer: Ubuntu 22.04, Debian 12 or Fedora 36 (or a later version of them), Arch or openSUSE Tumbleweed.
 
 **Debian, Ubuntu, Mint:** open a terminal in the folder with the `.deb`, then
 
@@ -83,7 +86,8 @@ Now start **Nocturnal Agents** from your menu and go on with the [first steps](#
 <details>
 <summary><b>Optional: let the app limit the processor</b></summary>
 
-Only root may do that on Linux. Without it the app uses the power-saver profile. To let your account do it:
+On Linux only root may limit the processor. Until you allow it for your account, the app uses the power-saver profile instead. To
+allow it:
 
 ```sh
 sudo sh /usr/share/nocturnal-agents/allow-cpu-limits.sh             # from the .deb
@@ -108,16 +112,16 @@ packaging/package.sh      # makes the .tar.gz and the .deb in dist/
 
 | Desktop | Awake with the lid closed | Screen off | How well tested |
 | --- | --- | --- | --- |
-| KDE Plasma 6 | yes, the app changes the lid setting for that time | the desktop's own switch | used daily, in an earlier version |
-| KDE Plasma 5 | yes, in the same way | the desktop's own switch | its settings ¹ |
-| Cinnamon, MATE, XFCE | yes, in the same way | X11's switch | their settings ¹ |
+| KDE Plasma 6 | yes, the app changes the lid setting for that time | the desktop's own switch | an earlier version was used daily |
+| KDE Plasma 5 | yes, in the same way | the desktop's own switch | only the settings ¹ |
+| Cinnamon, MATE, XFCE | yes, in the same way | X11's switch | only the settings ¹ |
 | GNOME, Ubuntu, Budgie | yes, through systemd | the desktop's own switch | not yet |
 | Sway, Hyprland, i3 and others | yes, through systemd | X11's switch, or a black window with low brightness | not yet |
 
-¹ Changed and put back with the real programs of Ubuntu 22.04, but not yet used on a real laptop with this desktop.
+¹ Tested: the app changes this desktop's settings and puts them back. Not tested yet: a real laptop with this desktop.
 
-The app runs on X11 and on Wayland, with Vulkan or with OpenGL. Without systemd it should work with elogind (not tried).
-`nocturnal-agents-ctl help linux` says how each part works.
+The app runs on X11 and on Wayland, with Vulkan or with OpenGL. Without systemd it should work with elogind, but
+that is not tested yet. `nocturnal-agents-ctl help linux` says how each part works.
 
 ### Update or remove it on Linux
 
@@ -134,8 +138,8 @@ Your settings and logs stay in `~/.config/nocturnal-agents` and `~/.local/share/
 
 ### Problems on Linux
 
-**The window does not open or stays black.** `NOCTURNAL_AGENTS_GRAPHICS=opengl nocturnal-agents` draws without Vulkan. (The app tries
-that by itself if Vulkan fails.)
+**The window does not open or stays black.** Start the app in a terminal with `NOCTURNAL_AGENTS_GRAPHICS=opengl nocturnal-agents`.
+It then draws with OpenGL instead of Vulkan. (The app tries that by itself if Vulkan fails.)
 
 **There is no tray icon on GNOME.** GNOME needs the extension *AppIndicator* for that. Without it, closing the window ends the app.
 
@@ -151,8 +155,6 @@ that by itself if Vulkan fails.)
    choose *More info*, then *Run anyway*.
 
 Go on with the [first steps](#first-steps).
-
-Its tests run on a real Windows after every change. The window has been tried on one Windows 11 PC so far.
 
 <details>
 <summary><b>Build it from the source</b></summary>
@@ -190,15 +192,13 @@ Closing the window does not end the app: it stays in the system tray, on Windows
 > [!WARNING]
 > A laptop that works with the lid closed gets warm. Do not put it into a bag while the app keeps it awake.
 
-The app never looks for updates, because it has no network code: look at the [Releases](../../releases) page now and then.
-
 ## If something goes wrong
 
 **The laptop still sleeps with the lid closed.** Look at *Home*: is it on *Auto* or *Always On*? *Auto* needs an agent that is working,
 not one that waits for you; *Count waiting agents* in the settings changes that. The app has to be running.
 
 **My power or lid settings are not as before.** `nocturnal-agents-ctl restore` puts everything back. `restore --force` does it even if
-the app's notes are unreadable.
+the app's own record of its changes is damaged.
 
 **Only on Linux:** the window stays black, or GNOME shows no tray icon? See [Problems on Linux](#problems-on-linux).
 
@@ -217,15 +217,18 @@ nocturnal-agents-ctl restore       # undo everything the app changed
 nocturnal-agents-ctl agents list
 ```
 
-On Windows it is [written a little differently](#the-command-line-on-windows). Where only systemd keeps a Linux PC awake, the tool alone
-cannot do it: the app has to run.
+On Windows it is [written a little differently](#the-command-line-on-windows).
+
+On the Linux desktops that are kept awake *through systemd* (see [the table](#which-linux-desktops)),
+`nocturnal-agents-ctl power keep-awake on` needs the running app.
 
 All commands: [Linux](docs/CLI.md), [Windows](docs/CLI-windows.md).
 
 ## Help and licence
 
-Reports from desktops that are not well tested yet help most, also when everything works. [CONTRIBUTING.md](CONTRIBUTING.md) says how to
-build, test and change the app.
+You can help by [telling us](../../issues) how the app works on your PC, also when everything is fine. Reports from
+[desktops that are not well tested yet](#which-linux-desktops) help most. [CONTRIBUTING.md](CONTRIBUTING.md) says how to build, test and
+change the app.
 
 [MIT licence](LICENSE). Work of others in this app: [THIRD-PARTY.md](THIRD-PARTY.md). Names and marks of the agents belong to their
 owners; this app is not made or supported by any of them.
