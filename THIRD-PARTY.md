@@ -6,7 +6,8 @@ The code of Nocturnal Agents is under the [MIT licence](LICENSE). It contains or
 | --- | --- | --- |
 | Noto Sans, Noto Sans Symbols, Noto Sans Symbols 2 (only the needed signs) | `crates/app/assets/fonts` | SIL Open Font License 1.1, see `OFL.txt` there |
 | egui-wgpu 0.38.0 with one changed line | `vendor/egui-wgpu` | MIT or Apache-2.0, see the files there |
-| Drawings of the agents' marks, from LobeHub's icon set | `crates/app/assets/*.svg` | MIT, see `LICENSE-lobe-icons.txt` there |
+| Ubuntu Light, Copyright 2011 Canonical Ltd. (comes with egui) | in the finished programs | Ubuntu Font Licence 1.0 |
+| Drawings of the agents' marks, from LobeHub, models.dev, Simple Icons and Wikimedia Commons | `crates/app/assets/*.svg` | MIT, CC0 1.0 or public domain, see `LICENSE-lobe-icons.txt` there |
 | The Rust libraries in `Cargo.lock` | in the finished programs | MIT, Apache-2.0, BSD, ISC, Zlib, Unlicense, Unicode-3.0, BSL-1.0 |
 
 `packaging/licences.py` collects the licence texts of all these libraries. Every package contains the result
